@@ -61,3 +61,4 @@ train_evaluation:
       model_type: causal
   - id: diversity
     args: {}
+  max_eval_samples: 512

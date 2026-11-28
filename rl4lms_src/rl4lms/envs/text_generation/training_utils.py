@@ -182,7 +182,7 @@ class OnPolicyTrainer(TrainerWarmStartMixin):
         for split in splits:
             evaluate_on_samples(policy=self._alg.policy,
                                 tokenizer=self._tokenizer,
-                                samples=self._samples_by_split[split],
+                                samples=self._samples_by_split[split][:self._train_eval_config.get("max_eval_samples")],
                                 batch_size=self._eval_batch_size,
                                 max_prompt_length=self._max_prompt_length,
                                 metrics=self._metrics,
@@ -246,7 +246,7 @@ class SupervisedTrainer:
         for split in splits:
             evaluate_supervised(model=self._model,
                                 tokenizer=self._tokenizer,
-                                samples=self._samples_by_split[split],
+                                samples=self._samples_by_split[split][:self._train_eval_config.get("max_eval_samples")],
                                 batch_size=self._eval_batch_size,
                                 max_prompt_length=self._max_prompt_length,
                                 metrics_config_dict=self._metrics_config_dict,
@@ -285,7 +285,7 @@ class SupervisedTrainer:
             self._max_prompt_length = self._max_prompt_length - \
                 self._gen_kwargs["max_new_tokens"]
 
-        self._eval_callback = EvalCallack(self._samples_by_split["val"],
+        self._eval_callback = EvalCallack(self._samples_by_split["val"][:self._train_eval_config.get("max_eval_samples")],
                                           self._gen_kwargs,
                                           self._eval_batch_size,
                                           self._tokenizer,

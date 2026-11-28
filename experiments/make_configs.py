@@ -11,6 +11,7 @@ def save(name, cfg):
 def tweak_eval(cfg, n_iters=100, every=5):
     te = cfg["train_evaluation"]
     te["n_iters"], te["eval_every"], te["save_every"] = n_iters, every, 25
+    te["max_eval_samples"] = 512  # evaluar solo 512 prompts de val/test (el set completo son 5000 y es muy lento)
 
 # Experimento 1: reward hacking (PPO, mismo modelo y datos; solo cambia el KL)
 ppo = load("gpt2_ppo")
@@ -27,6 +28,7 @@ save("ppo_kl0_lr5e-6", c)
 
 # Experimento 2: zero-shot vs supervised vs supervised+NLPO / PPO
 sup = load("gpt2_supervised")
+sup["train_evaluation"]["max_eval_samples"] = 512
 save("supervised", sup)
 for n in ["gpt2_nlpo_on_supervised", "gpt2_ppo_on_supervised"]:
     c = load(n)

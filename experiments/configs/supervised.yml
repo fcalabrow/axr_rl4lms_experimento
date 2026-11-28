@@ -40,3 +40,4 @@ train_evaluation:
       use_text_from_meta_data: true
   - id: diversity
     args: {}
+  max_eval_samples: 512
