@@ -20,7 +20,7 @@ model = AutoModelForCausalLM.from_pretrained(a.model).to("cuda" if torch.cuda.is
 
 # mismo split "val" que usan los configs de entrenamiento para evaluar
 pool = DataPoolRegistry.get("imdb", {"split": "val", "seed": 42})
-samples = [pool[i] for i in range(a.n)]
+samples = [pool[i][0] for i in range(a.n)]
 prompts = [s.prompt_or_input_text for s in samples]
 
 gens = []
@@ -38,7 +38,7 @@ metric_cfgs = [
 res = {}
 for mid, args in metric_cfgs:
     m = MetricRegistry.get(mid, args)
-    out = m.compute(prompts, gens, [s_.references for s_ in samples], [{}] * len(gens), None, "val")
+    out = m.compute(prompts, gens, [s_.references for s_ in samples], [{}] * len(gens), model, "val")
     # cada metrica devuelve {nombre: (valores_por_muestra, valor_corpus)}
     res.update({k: (v[1] if isinstance(v, tuple) else v) for k, v in out.items()})
 os.makedirs(a.out, exist_ok=True)

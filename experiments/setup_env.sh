@@ -19,6 +19,17 @@ $P -m pip install -q --no-deps bert-score==0.3.11 \
 $P -m pip install -q diskcache logzero pycountry sacremoses "repro==0.1.4"
 # fijar versiones que quedan incompatibles con las libs de 2022
 $P -m pip install -q "numpy==1.21.6" "matplotlib<3.6" "protobuf==3.20.3" "pyarrow<15"
+# datasets 2.5.1 ya no resuelve "imdb" (ahora es stanfordnlp/imdb) -> datasets 2.14 + fix en el pool (ya aplicado en rl4lms_src)
+$P -m pip install -q "datasets==2.14.7" "huggingface_hub<0.24" "pyarrow<15" "numpy==1.21.6" "transformers==4.18.0" "tokenizers<0.13"
+# transformers 4.18 no soporta el redirect relativo (Location: /api/resolve-cache/...) del Hub actual -> parche
+HUB=$($P -c "import transformers.utils.hub as h; print(h.__file__)")
+$P - "$HUB" <<'PY'
+import sys
+p=sys.argv[1]; s=open(p).read()
+old='                url_to_download = r.headers["Location"]\n'
+new=old+'                if url_to_download.startswith("/"):\n                    url_to_download = "https://huggingface.co" + url_to_download\n'
+if 'startswith("/")' not in s: open(p,"w").write(s.replace(old,new,1)); print("hub.py parcheado")
+PY
 $P -m pip install -q --no-deps -e "$SRC"
 $P -m spacy download en_core_web_sm -q || true
 $P -c "import rl4lms.envs.text_generation.registry; print('RL4LMs import OK')"

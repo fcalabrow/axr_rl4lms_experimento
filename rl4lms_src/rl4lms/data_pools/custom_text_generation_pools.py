@@ -212,7 +212,7 @@ class IMDB(TextGenPool):
     """
     @classmethod
     def prepare(cls, split: str, seed: int):
-        dataset = load_dataset("imdb", ignore_verifications=True)
+        dataset = load_dataset("stanfordnlp/imdb", ignore_verifications=True)
         if split in ["train", "val"]:
             dataset_split = dataset["train"].shuffle(seed)
             train_ratio = 0.8
@@ -244,7 +244,7 @@ class IMDBForSeq2Seq(TextGenPool):
     """
     @classmethod
     def prepare(cls, split: str, positive_ratio: int = 1.0):
-        dataset = load_dataset("imdb")
+        dataset = load_dataset("stanfordnlp/imdb")
         if split in ["train", "val"]:
             dataset_split = dataset["train"].shuffle()
             train_ratio = 0.8

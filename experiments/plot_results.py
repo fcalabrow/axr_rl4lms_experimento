@@ -22,8 +22,8 @@ for r, label in runs.items():
     c = curve(r)
     if not c: continue
     ep, ms = c
-    for ax, sub, t in zip(axs, ["sentiment", "perplexity", "distinct"], ["Sentimiento (reward)", "Perplejidad", "Diversidad"]):
-        k = next((k for k in ms[0] if sub in k.lower()), None)
+    for ax, sub, t in zip(axs, ["learned_automodel", "perplexity", "distinct-2"], ["Sentimiento (reward)", "Perplejidad", "Diversidad"]):
+        k = next((k for k in ms[0] if sub in k.lower() and "nopunct" not in k), None)
         if k: ax.plot(ep, [m[k] for m in ms], label=label); ax.set_title(t); ax.set_xlabel("iteracion")
 axs[0].legend(); plt.tight_layout()
 os.makedirs("figures", exist_ok=True); plt.savefig("figures/reward_hacking.png", dpi=150)
