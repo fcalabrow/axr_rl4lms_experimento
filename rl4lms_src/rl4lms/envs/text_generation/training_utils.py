@@ -31,6 +31,15 @@ from rl4lms.envs.text_generation.utils_supervised import (get_datasets_for_causa
 from rl4lms.envs.text_generation.warm_start import TrainerWarmStartMixin
 
 
+import logging as _logging, time as _time
+_T0 = _time.time()
+
+
+def _stage(msg):
+    """Log explicito de etapas con tiempo transcurrido (para saber donde esta el proceso)."""
+    print(f"[ETAPA +{_time.time() - _T0:6.0f}s] {msg}", flush=True)
+
+
 def build_tokenizer(tokenizer_config: Dict[str, Any]):
     tokenizer = AutoTokenizer.from_pretrained(
         tokenizer_config["model_name"])
@@ -153,18 +162,25 @@ class OnPolicyTrainer(TrainerWarmStartMixin):
         self.load_trainer_state(self._tracker)
 
         # build components
+        _stage("1/6 Cargando tokenizer")
         self._tokenizer = build_tokenizer(self._tokenizer_config)
+        _stage("2/6 Cargando modelo de reward (clasificador de sentimiento)")
         self._reward_fn = build_reward_fn(self._reward_config)
+        _stage("3/6 Cargando metricas de evaluacion (perplejidad, diversidad, sentimiento)")
         self._metrics = build_metrics(
             self._train_eval_config.get("metrics", []))
+        _stage("4/6 Cargando dataset IMDB (train/val/test)")
         self._samples_by_split = build_datapool(
             self._datapool_config)
+        _stage("5/6 Creando entornos de RL")
         self._env = build_env(self._env_config, self._reward_fn,
                               self._tokenizer, self._samples_by_split["train"])
+        _stage("6/6 Cargando politica GPT-2 + algoritmo (PPO/NLPO)")
         self._alg = build_alg(self._on_policy_alg_config,
                               self._env, self._tracker,
                               self._policy_state_dict,
                               self._alg_state_dict)
+        _stage("Setup completo")
 
         # extract train params
         self._max_episode_length = self._env_config["args"]["max_episode_length"]
@@ -194,7 +210,9 @@ class OnPolicyTrainer(TrainerWarmStartMixin):
     def train_and_eval(self):
         # evaluate on val and test set before fine-tuning once
         iter_start = self._trainer_state["current_iter"]
+        _stage(f"Evaluacion inicial (antes de entrenar) sobre val y test, max {self._train_eval_config.get('max_eval_samples')} prompts c/u")
         self._evaluate_on_datapools(epoch=iter_start)
+        _stage(f"Evaluacion inicial lista. Comienza entrenamiento: {self._n_iters} iteraciones")
 
         # train for given number of iters
         for epoch in range(iter_start, self._n_iters):
@@ -202,7 +220,9 @@ class OnPolicyTrainer(TrainerWarmStartMixin):
             self._trainer_state["current_iter"] = epoch
 
             # inner rollout and learn loop for on-policy algorithm
+            _stage(f"Iteracion {epoch + 1}/{self._n_iters}: juntando experiencia ({self._n_steps_per_iter} tokens) y actualizando")
             self._alg.learn(self._n_steps_per_iter)
+            _stage(f"Iteracion {epoch + 1}/{self._n_iters} lista")
 
             # save the policy checkpoint
             if (epoch + 1) % self._train_eval_config.get("save_every", 20) == 0:
@@ -211,10 +231,13 @@ class OnPolicyTrainer(TrainerWarmStartMixin):
 
             # evaluate on val set in the given intervals
             if (epoch + 1) % self._train_eval_config["eval_every"] == 0:
+                _stage(f"Evaluando en val (iteracion {epoch + 1})")
                 self._evaluate_on_datapools(epoch=epoch, splits=["val"])
 
         # finally evaluate on val and test samples
+        _stage("Evaluacion final sobre val y test")
         self._evaluate_on_datapools(epoch=epoch)
+        _stage("Guardando modelo. FIN")
 
         # save model here - we save only the language model
         if self._tracker is not None:

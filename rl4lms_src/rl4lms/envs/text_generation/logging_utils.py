@@ -20,7 +20,7 @@ class Tracker:
                  experiment_name: str,
                  entity_name: str = None,
                  wandb_log: bool = False,
-                 log_level: int = logging.DEBUG,
+                 log_level: int = logging.INFO,
         ):
         self._log_level = log_level
         self._base_path_to_store_results = base_path_to_store_results
