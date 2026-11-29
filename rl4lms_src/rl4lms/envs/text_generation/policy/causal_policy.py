@@ -119,7 +119,7 @@ class CausalLMActorCriticPolicy(LMActorCriticPolicy, ActorCriticWarmStartMixin):
         actions: torch.tensor,
         past_model_kwargs: Optional[Dict[str, torch.tensor]] = None,
     ) -> PolicyOutput:
-        input_ids = obs["input_encoded_pt"].int()
+        input_ids = obs["input_encoded_pt"].int().int()
         attention_mask = obs["input_attention_mask_pt"]
 
         # prepare inputs

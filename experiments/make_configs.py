@@ -11,6 +11,7 @@ def save(name, cfg):
 def tweak_eval(cfg, n_iters=100, every=5):
     te = cfg["train_evaluation"]
     te["n_iters"], te["eval_every"], te["save_every"] = n_iters, every, 25
+    cfg["alg"]["args"]["batch_size"] = 16
     te["max_eval_samples"] = 512  # evaluar solo 512 prompts de val/test (el set completo son 5000 y es muy lento)
 
 # Experimento 1: reward hacking (PPO, mismo modelo y datos; solo cambia el KL)
