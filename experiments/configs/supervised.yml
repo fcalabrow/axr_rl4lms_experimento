@@ -17,6 +17,7 @@ alg:
     lr_scheduler_type: constant
     learning_rate: 1.0e-05
     save_total_limit: 1
+    report_to: none
   model_type: causal
   model_name: lvwerra/gpt2-imdb
   generation_kwargs:

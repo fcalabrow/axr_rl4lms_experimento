@@ -28,6 +28,7 @@ save("ppo_kl0_lr5e-6", c)
 
 # Experimento 2: zero-shot vs supervised vs supervised+NLPO / PPO
 sup = load("gpt2_supervised")
+sup["alg"]["training_args"]["report_to"] = "none"
 sup["train_evaluation"]["max_eval_samples"] = 512
 save("supervised", sup)
 for n in ["gpt2_nlpo_on_supervised", "gpt2_ppo_on_supervised"]:
