@@ -22,11 +22,11 @@ env:
 alg:
   id: ppo
   args:
-    n_steps: 128
+    n_steps: 64
     batch_size: 16
     verbose: 1
     learning_rate: 1.0e-06
-    n_epochs: 5
+    n_epochs: 2
   kl_div:
     coeff: 0.1
     target_kl: 0.1
@@ -41,9 +41,9 @@ alg:
         max_new_tokens: 48
 train_evaluation:
   eval_batch_size: 256
-  n_iters: 100
+  n_iters: 30
   eval_every: 5
-  save_every: 25
+  save_every: 15
   metrics:
   - id: learned_reward
     args:
@@ -57,4 +57,4 @@ train_evaluation:
       model_type: causal
   - id: diversity
     args: {}
-  max_eval_samples: 512
+  max_eval_samples: 256

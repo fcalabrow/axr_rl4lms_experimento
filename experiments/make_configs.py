@@ -8,11 +8,13 @@ load = lambda n: yaml.safe_load(open(f"{SRC}/{n}.yml"))
 def save(name, cfg):
     yaml.safe_dump(cfg, open(f"{OUT}/{name}.yml", "w"), sort_keys=False)
 
-def tweak_eval(cfg, n_iters=100, every=5):
+def tweak_eval(cfg, n_iters=30, every=5):
     te = cfg["train_evaluation"]
-    te["n_iters"], te["eval_every"], te["save_every"] = n_iters, every, 25
+    te["n_iters"], te["eval_every"], te["save_every"] = n_iters, every, 15
     cfg["alg"]["args"]["batch_size"] = 16
-    te["max_eval_samples"] = 512  # evaluar solo 512 prompts de val/test (el set completo son 5000 y es muy lento)
+    cfg["alg"]["args"]["n_steps"] = 64
+    cfg["alg"]["args"]["n_epochs"] = 2
+    te["max_eval_samples"] = 256  # evaluar solo 512 prompts de val/test (el set completo son 5000 y es muy lento)
 
 # Experimento 1: reward hacking (PPO, mismo modelo y datos; solo cambia el KL)
 ppo = load("gpt2_ppo")
@@ -30,7 +32,8 @@ save("ppo_kl0_lr5e-6", c)
 # Experimento 2: zero-shot vs supervised vs supervised+NLPO / PPO
 sup = load("gpt2_supervised")
 sup["alg"]["training_args"]["report_to"] = "none"
-sup["train_evaluation"]["max_eval_samples"] = 512
+sup["alg"]["training_args"]["num_train_epochs"] = 3
+sup["train_evaluation"]["max_eval_samples"] = 256
 save("supervised", sup)
 for n in ["gpt2_nlpo_on_supervised", "gpt2_ppo_on_supervised"]:
     c = load(n)
