@@ -1,6 +1,6 @@
 # Experimentos RL4LMs en IMDB (GPT-2 small)
 
-Experimentos de alineamiento por aprendizaje por refuerzo sobre generacion de texto en IMDB utilizando la libreria [RL4LMs](rl4lms_src/).
+Experimentos de alineamiento por aprendizaje por refuerzo sobre generacion de texto en IMDB para reproducir los resultados del paper de RL4LMs ([arXiv:2210.01241](https://arxiv.org/abs/2210.01241)), utilizando la libreria [RL4LMs](rl4lms_src/).
 
 ## Entorno y configuracion general
 
@@ -42,3 +42,24 @@ Se compara la performance final de cuatro enfoques sobre las 256 muestras de val
 | Supervised | 0.534 | 32.9 |
 | PPO (on Supervised) | 0.552 | 33.8 |
 | NLPO (on Supervised) | 0.566 | 33.8 |
+
+---
+
+## Como ejecutar los experimentos
+
+Requiere GPU (probado en NVIDIA Tesla T4). RL4LMs requiere Python 3.9 y PyTorch 1.11.
+
+### Desde terminal
+
+```bash
+cd experiments
+bash setup_env.sh
+python make_configs.py   # opcional: regenera configs/
+bash run_all.sh
+```
+
+Las salidas se guardan en `experiments/results/imdb/<run>/` (metricas por iteracion y predicciones por epoca) y los graficos en `experiments/figures/`.
+
+### Desde Google Colab
+
+Abrir [experiments/colab_run.ipynb](experiments/colab_run.ipynb), activar entorno con GPU T4 y ejecutar las celdas en orden (monta Google Drive para persistir checkpoints y resultados en `/content/drive/MyDrive/rl4lms_resultados`).
