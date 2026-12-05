@@ -1,6 +1,6 @@
 # Experimentos RL4LMs en IMDB (GPT-2 small)
 
-Experimentos de aprendizaje por refuerzo sobre generacion de texto para reproducir parte de los resultados del paper de RL4LMs ([arXiv:2210.01241](https://arxiv.org/abs/2210.01241)), utilizando la libreria [RL4LMs](rl4lms_src/).
+Experimentos de aprendizaje por refuerzo sobre generacion de texto para reproducir parte de los resultados del paper "Is Reinforcement Learning (Not) for Natural Language Processing: Benchmarks, Baselines, and Building Blocks for Natural Language Policy Optimization" ([arXiv:2210.01241](https://arxiv.org/abs/2210.01241)), utilizando la libreria [RL4LMs](rl4lms_src/).
 
 ## Entorno y configuración
 
